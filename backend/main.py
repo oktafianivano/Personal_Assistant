@@ -106,4 +106,22 @@ else:
 
 if __name__ == "__main__":
     import uvicorn
+
+    dist_ready = (Path(__file__).resolve().parent.parent / "frontend" / "dist").is_dir()
+    print("")
+    print("=" * 62)
+    print("  WEB PERSONAL ASSISTANT - BACKEND (FastAPI) sudah berjalan")
+    print("=" * 62)
+    print("  Buka di browser (klik / copy):")
+    print("    - API      : http://127.0.0.1:8000")
+    print("    - Docs API : http://127.0.0.1:8000/docs")
+    if dist_ready:
+        print("    - Web App  : http://127.0.0.1:8000  (frontend hasil build)")
+    print("")
+    print("  Catatan: 0.0.0.0:8000 di log bawah itu alamat bind, JANGAN dibuka.")
+    print("  Pakai http://localhost:8000 atau http://127.0.0.1:8000.")
+    print("  Tekan CTRL+C di terminal ini untuk mematikan backend.")
+    print("=" * 62)
+    print("", flush=True)
+
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
