@@ -1,0 +1,37 @@
+# ===== Python =====
+backend/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ===== Secrets (JANGAN di-commit) =====
+backend/.env
+.env
+.env.local
+*.pem
+*.key
+
+# ===== Data pribadi / hasil impor =====
+*.xlsx
+*.xls
+*.csv
+!frontend/public/*.xlsx
+~$*
+vaultaccount.*
+PRD*.docx
+
+# ===== Node / Frontend =====
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+*.tsbuildinfo
+
+# ===== Editor / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
