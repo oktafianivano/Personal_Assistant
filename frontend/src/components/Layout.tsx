@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+﻿import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Bell,
   CalendarDays,
@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
-import { useAuth } from "../lib/auth";
+import { useAuth } from "../services/auth";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },

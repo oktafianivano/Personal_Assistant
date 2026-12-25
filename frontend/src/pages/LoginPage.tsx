@@ -1,8 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, LockKeyhole, User } from "lucide-react";
-import { useAuth } from "../lib/auth";
-import { apiErrorMessage } from "../lib/api";
+import { useAuth } from "../services/auth";
+import { apiErrorMessage } from "../services/api";
 
 export default function LoginPage() {
   const { login, register } = useAuth();

@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, RefreshCw, TrendingDown, TrendingUp, Wallet, PiggyBank } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import { monthName, rupiah, todayISO } from "../lib/format";
-import type { FinanceSummary, ScheduleItem } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import { monthName, rupiah, todayISO } from "../utils/format";
+import type { FinanceSummary, ScheduleItem } from "../types";
 import ScheduleCard from "../components/ScheduleCard";
 
 export default function DashboardPage() {
@@ -23,9 +23,9 @@ export default function DashboardPage() {
     setLoading(true);
     try {
       const [todayRes, pendingRes, summaryRes] = await Promise.all([
-        api.get<ScheduleItem[]>("/api/schedules/", { params: { target_date: today } }),
-        api.get<ScheduleItem[]>("/api/schedules/", { params: { status: "pending" } }),
-        api.get<FinanceSummary>("/api/finance/summary", {
+        api.get<ScheduleItem[]>("/schedules/", { params: { target_date: today } }),
+        api.get<ScheduleItem[]>("/schedules/", { params: { status: "pending" } }),
+        api.get<FinanceSummary>("/finance/summary", {
           params: { year: now.getFullYear(), month: now.getMonth() + 1 },
         }),
       ]);
@@ -52,7 +52,7 @@ export default function DashboardPage() {
     setBusy(true);
     setError("");
     try {
-      await api.post("/api/schedules/", {
+      await api.post("/schedules/", {
         title: title.trim(),
         item_type: itemType,
         scheduled_date: today,
@@ -110,7 +110,7 @@ export default function DashboardPage() {
           </div>
           <p className="mt-2 text-xl font-bold">{rupiah(summary?.remaining_money ?? 0)}</p>
           <p className="mt-1 text-xs text-slate-400">
-            Jatah harian ± {rupiah(summary?.daily_allowance ?? 0)}
+            Jatah harian Â± {rupiah(summary?.daily_allowance ?? 0)}
           </p>
         </div>
       </div>
@@ -167,7 +167,7 @@ export default function DashboardPage() {
           </p>
           <div className="space-y-2">
             {overdueItems.length === 0 && !loading && (
-              <p className="py-6 text-center text-sm text-slate-500">Tidak ada tunggakan. Mantap! 🎉</p>
+              <p className="py-6 text-center text-sm text-slate-500">Tidak ada tunggakan. Mantap! ðŸŽ‰</p>
             )}
             {overdueItems.map((item) => (
               <ScheduleCard key={item.id} item={item} onChanged={load} overdue />

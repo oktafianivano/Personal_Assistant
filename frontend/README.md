@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# Web Personal Assistant — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+UI React + Vite (TypeScript) untuk Web Personal Assistant. Semua panggilan API
+terpusat lewat `src/services/api.ts` dengan prefix resmi `/api/v1`.
 
-Currently, two official plugins are available:
+## Menjalankan (development)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Vite berjalan di `http://localhost:5173` dan mem-proxy `/api` ke backend
+`http://127.0.0.1:8000`. Bila backend di alamat lain, isi `VITE_API_URL` di
+`frontend/.env` (lihat `.env.example`).
+
+## Perintah lain
+
+```bash
+npm run build     # type-check (tsc -b) + build produksi ke dist/
+npm run preview   # pratinjau hasil build
+npm run lint      # oxlint
+npm test          # unit test util (tsx --test)
+```
+
+## Struktur
+
+```
+src/
+├── components/   # Layout, ScheduleCard, dsb.
+├── pages/        # Login, Dashboard, Schedules, Finance, Wishlist, Vault, Notifications
+├── services/     # api.ts (axios /api/v1) & auth.tsx (AuthProvider)
+├── types/        # Tipe TypeScript bersama
+├── utils/        # format.ts (rupiah, tanggal) & download.ts
+├── config.ts     # API_URL (VITE_API_URL) & API_PREFIX
+├── App.tsx       # Routing
+└── main.tsx      # Entry point React
+tests/            # Unit test util (node:test via tsx)
+```
+
+Dokumentasi lengkap (instalasi, env, Docker, jadwal pengingat, troubleshooting)
+ada di [README utama](../README.md).

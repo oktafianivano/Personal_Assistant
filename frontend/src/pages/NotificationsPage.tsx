@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Bell, Coins, Loader2, Moon, Send, Sunrise, TimerReset } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import type { NotificationLog } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import type { NotificationLog } from "../types";
 
 type Health = {
   status: string;
@@ -15,14 +15,14 @@ type Health = {
 export default function NotificationsPage() {
   const [logs, setLogs] = useState<NotificationLog[]>([]);
   const [health, setHealth] = useState<Health | null>(null);
-  const [message, setMessage] = useState("🔔 Test pesan dari Web Personal Assistant.");
+  const [message, setMessage] = useState("ðŸ”” Test pesan dari Web Personal Assistant.");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 
   async function loadLogs() {
     try {
-      const res = await api.get<NotificationLog[]>("/api/notifications/logs");
+      const res = await api.get<NotificationLog[]>("/notifications/logs");
       setLogs(res.data);
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -31,7 +31,7 @@ export default function NotificationsPage() {
 
   async function loadHealth() {
     try {
-      const res = await api.get<Health>("/api/system/health");
+      const res = await api.get<Health>("/system/health");
       setHealth(res.data);
     } catch {
       setHealth(null);
@@ -94,13 +94,13 @@ export default function NotificationsPage() {
         <div>
           <p className="text-xs text-slate-400">Pengingat tanggal muda</p>
           <p className="mt-1 text-sm font-semibold">
-            Tgl {health?.payday.day ?? "-"} · {String(health?.payday.hour ?? 0).padStart(2, "0")}.00
+            Tgl {health?.payday.day ?? "-"} Â· {String(health?.payday.hour ?? 0).padStart(2, "0")}.00
           </p>
         </div>
         <div>
           <p className="text-xs text-slate-400">Job berikutnya</p>
           <p className="mt-1 text-sm font-semibold">
-            {health?.jobs?.[0]?.next_run ? health.jobs[0].next_run.slice(0, 16) : "—"}
+            {health?.jobs?.[0]?.next_run ? health.jobs[0].next_run.slice(0, 16) : "â€”"}
           </p>
         </div>
       </div>
@@ -119,7 +119,7 @@ export default function NotificationsPage() {
             className="btn-primary"
             disabled={busy !== null}
             onClick={() =>
-              run("test", () => api.post("/api/notifications/test", { message }), "Pesan uji dikirim ke Fonnte.")
+              run("test", () => api.post("/notifications/test", { message }), "Pesan uji dikirim ke Fonnte.")
             }
           >
             {busy === "test" ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Kirim test
@@ -130,7 +130,7 @@ export default function NotificationsPage() {
               className="btn-ghost !px-2 text-xs"
               disabled={busy !== null}
               onClick={() =>
-                run("morning", () => api.post("/api/notifications/send/morning-briefing"), "Job daily briefing dijalankan.")
+                run("morning", () => api.post("/notifications/send/morning-briefing"), "Job daily briefing dijalankan.")
               }
             >
               <Sunrise size={14} /> Briefing
@@ -139,7 +139,7 @@ export default function NotificationsPage() {
               className="btn-ghost !px-2 text-xs"
               disabled={busy !== null}
               onClick={() =>
-                run("evening", () => api.post("/api/notifications/send/evening-evaluation"), "Job evaluasi sore dijalankan.")
+                run("evening", () => api.post("/notifications/send/evening-evaluation"), "Job evaluasi sore dijalankan.")
               }
             >
               <Moon size={14} /> Evaluasi
@@ -147,14 +147,14 @@ export default function NotificationsPage() {
             <button
               className="btn-ghost !px-2 text-xs"
               disabled={busy !== null}
-              onClick={() => run("payday", () => api.post("/api/notifications/send/payday"), "Pengingat tanggal muda dijalankan.")}
+              onClick={() => run("payday", () => api.post("/notifications/send/payday"), "Pengingat tanggal muda dijalankan.")}
             >
               <Coins size={14} /> Tanggal muda
             </button>
             <button
               className="btn-ghost !px-2 text-xs"
               disabled={busy !== null}
-              onClick={() => run("catchup", () => api.post("/api/notifications/catch-up"), "Cek catch-up dijalankan.")}
+              onClick={() => run("catchup", () => api.post("/notifications/catch-up"), "Cek catch-up dijalankan.")}
             >
               <TimerReset size={14} /> Catch-up
             </button>

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import { todayISO } from "../lib/format";
-import type { ScheduleItem } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import { todayISO } from "../utils/format";
+import type { ScheduleItem } from "../types";
 import ScheduleCard from "../components/ScheduleCard";
 
 export default function SchedulesPage() {
@@ -21,7 +21,7 @@ export default function SchedulesPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get<ScheduleItem[]>("/api/schedules/", { params: { target_date: date } });
+      const res = await api.get<ScheduleItem[]>("/schedules/", { params: { target_date: date } });
       setItems(res.data);
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -41,7 +41,7 @@ export default function SchedulesPage() {
     setBusy(true);
     setError("");
     try {
-      await api.post("/api/schedules/", {
+      await api.post("/schedules/", {
         title: title.trim(),
         description: description.trim() || null,
         item_type: itemType,

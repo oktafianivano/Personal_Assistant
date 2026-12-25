@@ -1,5 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "./lib/auth";
+﻿import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./services/auth";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";

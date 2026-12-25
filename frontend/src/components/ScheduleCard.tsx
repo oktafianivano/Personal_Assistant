@@ -1,8 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { CalendarClock, Check, Clock, SkipForward, X } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import { formatDate, todayISO } from "../lib/format";
-import type { ScheduleItem } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import { formatDate, todayISO } from "../utils/format";
+import type { ScheduleItem } from "../types";
 
 const statusStyle: Record<ScheduleItem["status"], string> = {
   pending: "bg-amber-500/15 text-amber-300",
@@ -36,7 +36,7 @@ export default function ScheduleCard({
     setBusy(true);
     setError("");
     try {
-      await api.patch(`/api/schedules/${item.id}/status`, { status });
+      await api.patch(`/schedules/${item.id}/status`, { status });
       onChanged();
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -49,7 +49,7 @@ export default function ScheduleCard({
     setBusy(true);
     setError("");
     try {
-      await api.post(`/api/schedules/${item.id}/reschedule`, { new_date: date, new_time: item.scheduled_time });
+      await api.post(`/schedules/${item.id}/reschedule`, { new_date: date, new_time: item.scheduled_time });
       setOpenReschedule(false);
       onChanged();
     } catch (err) {

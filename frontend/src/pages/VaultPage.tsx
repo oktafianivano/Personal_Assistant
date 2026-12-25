@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -14,9 +14,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import { downloadFromApi } from "../lib/download";
-import type { VaultAccount, VaultPreview } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import { downloadFromApi } from "../utils/download";
+import type { VaultAccount, VaultPreview } from "../types";
 
 const CATEGORIES = ["Google", "Media Sosial", "Pesan", "Game", "E-Wallet", "Rekening Bank", "Lainnya"];
 
@@ -55,7 +55,7 @@ export default function VaultPage() {
 
   async function load(term = search) {
     try {
-      const res = await api.get<VaultAccount[]>("/api/vault/", { params: term ? { search: term } : {} });
+      const res = await api.get<VaultAccount[]>("/vault/", { params: term ? { search: term } : {} });
       setAccounts(res.data);
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -77,7 +77,7 @@ export default function VaultPage() {
     setBusy(true);
     setError("");
     try {
-      await api.post("/api/vault/", {
+      await api.post("/vault/", {
         account_category: category,
         account_name: name.trim(),
         identifiers: ids,
@@ -108,7 +108,7 @@ export default function VaultPage() {
     setBusy(true);
     setError("");
     try {
-      await api.patch(`/api/vault/${editing.id}`, {
+      await api.patch(`/vault/${editing.id}`, {
         account_category: editing.account_category,
         account_name: editing.account_name,
         identifiers: ids,
@@ -128,7 +128,7 @@ export default function VaultPage() {
   async function remove(id: number) {
     if (!confirm("Hapus akun ini dari vault?")) return;
     try {
-      await api.delete(`/api/vault/${id}`);
+      await api.delete(`/vault/${id}`);
       await load();
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -151,7 +151,7 @@ export default function VaultPage() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await api.post<VaultPreview>("/api/io/preview/vault", form, {
+      const res = await api.post<VaultPreview>("/io/preview/vault", form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setPendingFile(file);
@@ -170,7 +170,7 @@ export default function VaultPage() {
     try {
       const form = new FormData();
       form.append("file", pendingFile);
-      const res = await api.post("/api/io/import/vault", form, {
+      const res = await api.post("/io/import/vault", form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       const { imported, skipped, skipped_rows } = res.data;
@@ -192,7 +192,7 @@ export default function VaultPage() {
     if (!confirm("Hapus SEMUA akun di vault? Tindakan ini tidak bisa dibatalkan.")) return;
     if (prompt("Ketik HAPUS untuk konfirmasi") !== "HAPUS") return;
     try {
-      const res = await api.delete("/api/vault/all", { params: { confirm: "HAPUS" } });
+      const res = await api.delete("/vault/all", { params: { confirm: "HAPUS" } });
       setIoMsg(`${res.data.deleted} akun dihapus.`);
       await load("");
     } catch (err) {
@@ -219,7 +219,7 @@ export default function VaultPage() {
         <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Migrasi Excel</span>
         <button
           className="btn-ghost !px-3 !py-1.5 text-xs"
-          onClick={() => downloadFromApi("/api/io/template/vault", "template-vault.xlsx")}
+          onClick={() => downloadFromApi("/io/template/vault", "template-vault.xlsx")}
         >
           <Download size={14} /> Template akun
         </button>
@@ -245,9 +245,9 @@ export default function VaultPage() {
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wide text-brand-200">Preview Import</h2>
               <p className="text-xs text-slate-400">
-                {preview.total_read} akun terbaca · {preview.ready} siap diimpor ·{" "}
+                {preview.total_read} akun terbaca Â· {preview.ready} siap diimpor Â·{" "}
                 {preview.with_multiple_identifiers} akun dengan &gt;1 identifier
-                {preview.without_password > 0 && ` · ${preview.without_password} tanpa password`}
+                {preview.without_password > 0 && ` Â· ${preview.without_password} tanpa password`}
               </p>
             </div>
             <div className="flex gap-2">
@@ -277,7 +277,7 @@ export default function VaultPage() {
                     Baris {w.row} ({w.name}): {w.issues.join(", ")}
                   </li>
                 ))}
-                {preview.warnings.length > 5 && <li>…dan {preview.warnings.length - 5} lainnya</li>}
+                {preview.warnings.length > 5 && <li>â€¦dan {preview.warnings.length - 5} lainnya</li>}
               </ul>
             </div>
           )}
@@ -431,7 +431,7 @@ export default function VaultPage() {
 
                 <div className="mt-2 flex items-center gap-2">
                   <code className="flex-1 truncate rounded-lg bg-slate-900 px-2 py-1 text-xs text-slate-300">
-                    {visible[acc.id] ? acc.password || "(belum diisi)" : "••••••••••"}
+                    {visible[acc.id] ? acc.password || "(belum diisi)" : "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"}
                   </code>
                   {!acc.password && (
                     <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -486,7 +486,7 @@ export default function VaultPage() {
                         className="input"
                         value={editing.password}
                         onChange={(e) => setEditing({ ...editing, password: e.target.value })}
-                        placeholder="••••••"
+                        placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
                       />
                     </div>
                     <div>

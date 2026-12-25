@@ -1,0 +1,68 @@
+# Pertahankan X-Forwarded-Proto dari TLS terminator (Cloudflare/Caddy)
+# bila ada; jika tidak, pakai skema koneksi ke nginx ini.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # Resolve nama service saat request berjalan (bukan saat start).
+    # Docker Compose memakai DNS internal 127.0.0.11; atur lewat env NGINX_RESOLVER.
+    resolver ${NGINX_RESOLVER} valid=30s;
+
+    # Docker Compose: http://backend:8000
+    set $backend_upstream ${BACKEND_URL};
+
+    # Same-origin API: frontend memanggil /api/v1 tanpa URL backend langsung.
+    location /api/ {
+        proxy_pass $backend_upstream;
+        proxy_http_version 1.1;
+
+        # Diperlukan bila BACKEND_URL memakai https.
+        proxy_ssl_server_name on;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 75s;
+        proxy_read_timeout 75s;
+    }
+
+    location = /health {
+        proxy_pass $backend_upstream/health;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    }
+
+    # File hasil build punya hash di nama -> aman di-cache lama.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Service worker & manifest PWA jangan di-cache lama agar update cepat terdeteksi.
+    location ~ ^/(sw\.js|registerSW\.js|manifest\.webmanifest)$ {
+        expires -1;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # SPA: semua rute diarahkan ke index.html.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

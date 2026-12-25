@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet, FileUp, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import { downloadFromApi } from "../lib/download";
-import { monthName, rupiah, todayISO } from "../lib/format";
-import type { Category, FinanceSummary, Transaction } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import { downloadFromApi } from "../utils/download";
+import { monthName, rupiah, todayISO } from "../utils/format";
+import type { Category, FinanceSummary, Transaction } from "../types";
 
 const expenseTypeLabel: Record<Transaction["expense_type"], string> = {
   one_time: "Hanya bulan ini",
@@ -36,9 +36,9 @@ export default function FinancePage() {
     setError("");
     try {
       const [sumRes, txRes, catRes] = await Promise.all([
-        api.get<FinanceSummary>("/api/finance/summary", { params: { year, month } }),
-        api.get<Transaction[]>("/api/finance/transactions", { params: { year, month } }),
-        api.get<Category[]>("/api/finance/categories"),
+        api.get<FinanceSummary>("/finance/summary", { params: { year, month } }),
+        api.get<Transaction[]>("/finance/transactions", { params: { year, month } }),
+        api.get<Category[]>("/finance/categories"),
       ]);
       setSummary(sumRes.data);
       setTransactions(txRes.data);
@@ -64,7 +64,7 @@ export default function FinancePage() {
     setBusy(true);
     setError("");
     try {
-      await api.post("/api/finance/transactions", {
+      await api.post("/finance/transactions", {
         title: title.trim(),
         amount: Number(amount),
         category_id: categoryId ? Number(categoryId) : null,
@@ -85,7 +85,7 @@ export default function FinancePage() {
   async function removeTx(id: number) {
     if (!confirm("Hapus transaksi ini?")) return;
     try {
-      await api.delete(`/api/finance/transactions/${id}`);
+      await api.delete(`/finance/transactions/${id}`);
       await load();
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -97,7 +97,7 @@ export default function FinancePage() {
     setIoMsg("");
     try {
       const ext = kind === "excel" ? "xlsx" : "csv";
-      await downloadFromApi(`/api/io/export/${kind}`, `rekap-${year}-${String(month).padStart(2, "0")}.${ext}`, {
+      await downloadFromApi(`/io/export/${kind}`, `rekap-${year}-${String(month).padStart(2, "0")}.${ext}`, {
         year,
         month,
       });
@@ -113,7 +113,7 @@ export default function FinancePage() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await api.post("/api/io/import/transactions", form, {
+      const res = await api.post("/io/import/transactions", form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       const { imported, skipped, errors } = res.data;
@@ -165,7 +165,7 @@ export default function FinancePage() {
         </span>
         <button
           className="btn-ghost !px-3 !py-1.5 text-xs"
-          onClick={() => downloadFromApi("/api/io/template/transactions", "template-transaksi.xlsx")}
+          onClick={() => downloadFromApi("/io/template/transactions", "template-transaksi.xlsx")}
         >
           <Download size={14} /> Template
         </button>
@@ -205,7 +205,7 @@ export default function FinancePage() {
           <p className="text-xs text-slate-400">Sisa Uang</p>
           <p className="mt-1 text-xl font-bold">{rupiah(summary?.remaining_money ?? 0)}</p>
           <p className="mt-1 text-xs text-slate-400">
-            Harian ± {rupiah(summary?.daily_allowance ?? 0)} · Mingguan ± {rupiah(summary?.weekly_allowance ?? 0)}
+            Harian Â± {rupiah(summary?.daily_allowance ?? 0)} Â· Mingguan Â± {rupiah(summary?.weekly_allowance ?? 0)}
           </p>
         </div>
       </div>

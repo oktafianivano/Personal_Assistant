@@ -1,12 +1,15 @@
 {
-  "name": "frontend",
+  "name": "web-personal-assistant-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Antarmuka web Web Personal Assistant: jadwal & tugas, keuangan, wishlist, vault akun, dan notifikasi WhatsApp",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "tsx --test tests/format.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -27,6 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "tsx": "^4.21.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

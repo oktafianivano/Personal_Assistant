@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { CheckCircle2, Heart, Plus, Trash2 } from "lucide-react";
-import { api, apiErrorMessage } from "../lib/api";
-import { rupiah } from "../lib/format";
-import type { WishlistItem } from "../lib/types";
+import { api, apiErrorMessage } from "../services/api";
+import { rupiah } from "../utils/format";
+import type { WishlistItem } from "../types";
 
 export default function WishlistPage() {
   const [items, setItems] = useState<WishlistItem[]>([]);
@@ -14,7 +14,7 @@ export default function WishlistPage() {
 
   async function load() {
     try {
-      const res = await api.get<WishlistItem[]>("/api/finance/wishlist");
+      const res = await api.get<WishlistItem[]>("/finance/wishlist");
       setItems(res.data);
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -30,7 +30,7 @@ export default function WishlistPage() {
     setBusy(true);
     setError("");
     try {
-      await api.post("/api/finance/wishlist", {
+      await api.post("/finance/wishlist", {
         title: title.trim(),
         estimated_price: Number(price),
         priority,
@@ -47,7 +47,7 @@ export default function WishlistPage() {
 
   async function setStatus(id: number, status: WishlistItem["status"]) {
     try {
-      await api.patch(`/api/finance/wishlist/${id}/status`, { status });
+      await api.patch(`/finance/wishlist/${id}/status`, { status });
       await load();
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -57,7 +57,7 @@ export default function WishlistPage() {
   async function remove(id: number) {
     if (!confirm("Hapus dari wishlist?")) return;
     try {
-      await api.delete(`/api/finance/wishlist/${id}`);
+      await api.delete(`/finance/wishlist/${id}`);
       await load();
     } catch (err) {
       setError(apiErrorMessage(err));
